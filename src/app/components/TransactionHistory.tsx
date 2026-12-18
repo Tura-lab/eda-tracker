@@ -12,6 +12,7 @@ interface Transaction {
   created_at: string
   type: 'lent' | 'borrowed'
   is_payment: boolean
+  is_personal?: boolean
   can_edit: boolean
   receipt_url?: string
   other_person: {
@@ -490,10 +491,12 @@ export default function TransactionHistory({ refreshTrigger, onTransactionChange
                         <div className="flex-1">
                           <div className="flex items-center space-x-2 mb-1">
                             <span className={`inline-block w-2 h-2 rounded-full ${
-                              transaction.type === 'lent' ? 'bg-green-500' : 'bg-red-500'
+                              transaction.is_personal ? 'bg-gray-400' : transaction.type === 'lent' ? 'bg-green-500' : 'bg-red-500'
                             }`}></span>
                             <span className="font-medium text-sm sm:text-base text-gray-900 dark:text-gray-100">
-                              {transaction.is_payment 
+                              {transaction.is_personal
+                                ? 'Personal expense'
+                                : transaction.is_payment
                                 ? `Paid ${transaction.type === 'lent' ? 'to' : 'by'} ${transaction.other_person.name}`
                                 : `${transaction.type === 'lent' ? 'Lent to' : 'Borrowed from'} ${transaction.other_person.name}`
                               }
@@ -517,9 +520,9 @@ export default function TransactionHistory({ refreshTrigger, onTransactionChange
                         </div>
                         <div className="text-left sm:text-right">
                           <p className={`font-bold text-lg sm:text-base ${
-                            transaction.type === 'lent' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
+                            transaction.is_personal ? 'text-gray-700 dark:text-gray-300' : transaction.type === 'lent' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
                           }`}>
-                            {transaction.type === 'lent' ? '+' : '-'}{transaction.amount.toFixed(2)} ETB
+                            {transaction.is_personal ? '' : transaction.type === 'lent' ? '+' : '-'}{transaction.amount.toFixed(2)} ETB
                           </p>
                         </div>
                       </div>

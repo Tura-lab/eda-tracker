@@ -62,6 +62,8 @@ export async function GET() {
   // Transform the data to include transaction type and other person info
   const transactions = data.map(transaction => {
     const isLending = transaction.payer_id === session.user.id
+    // Personal expense: you paid for yourself, nobody owes anything
+    const isPersonal = transaction.payer_id === transaction.recipient_id
     const otherPersonId = isLending ? transaction.recipient_id : transaction.payer_id
     const otherPerson = userMap.get(otherPersonId)
     
@@ -73,6 +75,7 @@ export async function GET() {
       type: isLending ? 'lent' : 'borrowed',
       receipt_url: transaction.receipt_url,
       is_payment: transaction.is_payment || false,
+      is_personal: isPersonal,
       can_edit: transaction.payer_id === session.user.id, // Only payer can edit
       other_person: {
         name: otherPerson?.name || 'Unknown',

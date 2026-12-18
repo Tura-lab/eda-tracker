@@ -25,9 +25,12 @@ export async function GET() {
     return new Response("Internal Server Error", { status: 500 })
   }
 
+  // Personal expenses (paid for yourself) are not debts, so skip any self balance
+  const balances = data.filter(balance => balance.other_user_id !== session.user.id)
+
   // Separate into who owes me vs who I owe
-  const whoOwesMe = data.filter(balance => balance.net_balance > 0)
-  const whoIOwe = data.filter(balance => balance.net_balance < 0)
+  const whoOwesMe = balances.filter(balance => balance.net_balance > 0)
+  const whoIOwe = balances.filter(balance => balance.net_balance < 0)
 
   return NextResponse.json({
     whoOwesMe,

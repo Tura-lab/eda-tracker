@@ -47,7 +47,11 @@ export async function POST(req: Request) {
 
   if (error) {
     console.error("Supabase insert error:", error)
-    return new Response("Internal Server Error", { status: 500 })
+    // Return the database error so failed inserts can be diagnosed
+    return NextResponse.json(
+      { error: "Failed to save transaction", code: error.code, message: error.message, details: error.details },
+      { status: 500 }
+    )
   }
 
   return NextResponse.json(data)
